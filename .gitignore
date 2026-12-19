@@ -6,3 +6,4 @@ qbit/*/config/*
 !qbit/*/config/.gitkeep
 vpn/*/*
 !vpn/*/.gitkeep
+!recyclarr/config/recyclarr.yml
