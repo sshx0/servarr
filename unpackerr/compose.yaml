@@ -1,0 +1,34 @@
+name: unpackerr
+
+services:
+  unpackerr:
+    image: golift/unpackerr:${UNPACKERR_TAG:-v1.1.1}
+    container_name: ${UNPACKERR_CNTNR:-unpackerr}
+    restart: unless-stopped
+    user: ${PUID:-1000}:${PGID:-1000}
+    security_opt:
+      - "no-new-privileges:true"
+    networks:
+      - servarr
+    environment:
+      TZ: ${TZ}
+      UN_RADARR_0_URL: http://${RADARR_CNTNR:-radarr}:7878
+      UN_RADARR_0_API_KEY: ${RADARR_API_KEY}
+      UN_RADARR_0_PATHS_0: /data/torrents
+      UN_RADARR_1_URL: http://${RADARR_DUBBED_CNTNR:-radarr-dubbed}:7878
+      UN_RADARR_1_API_KEY: ${RADARR_DUBBED_API_KEY}
+      UN_RADARR_1_PATHS_0: /data/torrents
+      UN_SONARR_0_URL: http://${SONARR_CNTNR:-sonarr}:8989
+      UN_SONARR_0_API_KEY: ${SONARR_API_KEY}
+      UN_SONARR_0_PATHS_0: /data/torrents
+    volumes:
+      - ${MNT_DIR:-/home/administrator/downloads}/torrents:/data/torrents
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+networks:
+  servarr:
+    external: true

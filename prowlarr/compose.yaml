@@ -1,0 +1,131 @@
+name: prowlarr
+
+services:
+  prowlarr_db:
+    image: postgres:${POSTGRES_TAG:-16}
+    container_name: ${PROWLARR_DB_CNTNR:-prowlarr-db}
+    restart: always
+    shm_size: 128mb
+    security_opt:
+      - "no-new-privileges:true"
+    networks:
+      - servarr
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${PROWLARR_DB_USER:-prowlarr}
+      POSTGRES_DB: ${PROWLARR_DB_MAIN:-prowlarr-main}
+      POSTGRES_EXTRA_DBS: ${PROWLARR_DB_LOG:-prowlarr-log}
+    ports:
+      - "127.0.0.1:${PROWLARR_DB_PORT:-5434}:5432/tcp"
+    volumes:
+      - ${CNFG_DIR:-/home/administrator/servarr}/prowlarr/postgres/init-extra-dbs.sh:/docker-entrypoint-initdb.d/10-extra-dbs.sh:ro
+      - ${CNFG_DIR:-/home/administrator/servarr}/prowlarr/prowlarr_db:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${PROWLARR_DB_USER:-prowlarr} -d ${PROWLARR_DB_MAIN:-prowlarr-main}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  vpn-prowlarr:
+    image: qmcgaw/gluetun:${VPN_TAG:-v3.41.3}
+    container_name: ${VPN_PROWLARR_CNTNR:-prowlarr-vpn}
+    cap_add:
+      - NET_ADMIN
+    restart: unless-stopped
+    networks:
+      - servarr
+    environment:
+      VPN_SERVICE_PROVIDER: protonvpn
+      VPN_TYPE: wireguard
+      UPDATER_PERIOD: 24h
+      TZ: ${TZ}
+      WIREGUARD_PRIVATE_KEY: ${WG_PROWLARR_KEY}
+      SERVER_COUNTRIES: ${VPN_PROWLARR_COUNTRIES:-Austria}
+      DNS_KEEP_NAMESERVER: "on"
+      FIREWALL_OUTBOUND_SUBNETS: ${DOCKER_SUBNET:-172.18.0.0/16}
+    ports:
+      - "${PROWLARR_PORT:-9696}:9696"
+      - "127.0.0.1:${FLARESOLVERR_PORT:-8191}:8191"
+    volumes:
+      - ${CNFG_DIR:-/home/administrator/servarr}/vpn/prowlarr:/gluetun
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  flaresolverr:
+    image: flaresolverr/flaresolverr:${FLARESOLVERR_TAG:-v3.5.2}
+    container_name: ${FLARESOLVERR_CNTNR:-flaresolverr}
+    restart: unless-stopped
+    network_mode: "service:vpn-prowlarr"
+    environment:
+      LOG_LEVEL: ${FS_LOG_LEVEL:-info}
+      LOG_HTML: ${FS_LOG_HTML:-false}
+      CAPTCHA_SOLVER: ${FS_CAPTCHA_SOLVER:-none}
+      TZ: ${TZ}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8191/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    depends_on:
+      vpn-prowlarr:
+        condition: service_healthy
+        restart: true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:${PROWLARR_TAG:-3.1.0}
+    container_name: ${PROWLARR_CNTNR:-prowlarr}
+    restart: unless-stopped
+    network_mode: "service:vpn-prowlarr"
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ}
+      PROWLARR__AUTH__APIKEY: ${PROWLARR_API_KEY}
+      PROWLARR__POSTGRES__HOST: ${PROWLARR_DB_CNTNR:-prowlarr-db}
+      PROWLARR__POSTGRES__PORT: "5432"
+      PROWLARR__POSTGRES__USER: ${PROWLARR_DB_USER:-prowlarr}
+      PROWLARR__POSTGRES__PASSWORD: ${POSTGRES_PASSWORD}
+      PROWLARR__POSTGRES__MAINDB: ${PROWLARR_DB_MAIN:-prowlarr-main}
+      PROWLARR__POSTGRES__LOGDB: ${PROWLARR_DB_LOG:-prowlarr-log}
+    volumes:
+      - ${CNFG_DIR:-/home/administrator/servarr}/prowlarr/config:/config
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9696/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      prowlarr_db:
+        condition: service_healthy
+      vpn-prowlarr:
+        condition: service_healthy
+        restart: true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+networks:
+  servarr:
+    external: true

@@ -1,0 +1,35 @@
+name: cleanuparr
+
+services:
+  cleanuparr:
+    image: ghcr.io/cleanuparr/cleanuparr:${CLEANUPARR_TAG:-2.11.3}
+    container_name: ${CLEANUPARR_CNTNR:-cleanuparr}
+    restart: unless-stopped
+    networks:
+      - servarr
+    ports:
+      - "${CLEANUPARR_PORT:-11011}:11011"
+    environment:
+      PORT: "11011"
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      UMASK: "022"
+      TZ: ${TZ}
+    volumes:
+      - ${CNFG_DIR:-/home/administrator/servarr}/cleanuparr/config:/config
+      - ${MNT_DIR:-/home/administrator/downloads}/torrents:/data/torrents
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11011/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+networks:
+  servarr:
+    external: true
