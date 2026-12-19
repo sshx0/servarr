@@ -1,0 +1,28 @@
+name: qui
+
+services:
+  qui:
+    image: ghcr.io/autobrr/qui:${QUI_TAG:-v1.37.0}
+    container_name: ${QUI_CNTNR:-qui}
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    networks:
+      - servarr
+    ports:
+      - "${QUI_PORT:-7476}:7476"
+    environment:
+      TZ: ${TZ}
+      QUI__HOST: 0.0.0.0
+      QUI__PORT: "7476"
+    volumes:
+      - ${CNFG_DIR:-/home/administrator/servarr}/qui/config:/config
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+networks:
+  servarr:
+    external: true
