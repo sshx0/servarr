@@ -1,0 +1,83 @@
+name: seerr
+
+services:
+  seerr_db:
+    image: postgres:${POSTGRES_TAG:-16}
+    container_name: ${SEERR_DB_CNTNR:-seerr-db}
+    restart: always
+    shm_size: 128mb
+    security_opt:
+      - "no-new-privileges:true"
+    networks:
+      - servarr
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${SEERR_DB_USER:-seerr}
+      POSTGRES_DB: ${SEERR_DB:-seerr}
+    ports:
+      - "127.0.0.1:${SEERR_DB_PORT:-5435}:5432/tcp"
+    volumes:
+      - ${CNFG_DIR:-/home/administrator/servarr}/seerr_db:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${SEERR_DB_USER:-seerr} -d ${SEERR_DB:-seerr}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  seerr:
+    image: ghcr.io/seerr-team/seerr:${SEERR_TAG:-v3.5.2}
+    container_name: ${SEERR_CNTNR:-seerr}
+    init: true
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    networks:
+      - servarr
+    ports:
+      - "${SEERR_PORT:-5055}:5055"
+    environment:
+      LOG_LEVEL: ${SR_LOG_LEVEL:-info}
+      TZ: ${TZ}
+      PORT: "5055"
+      DB_TYPE: postgres
+      DB_HOST: ${SEERR_DB_CNTNR:-seerr-db}
+      DB_PORT: "5432"
+      DB_USER: ${SEERR_DB_USER:-seerr}
+      DB_PASS: ${POSTGRES_PASSWORD}
+      DB_NAME: ${SEERR_DB:-seerr}
+      DB_POOL_SIZE: "10"
+      DB_LOG_QUERIES: "false"
+    volumes:
+      - ${CNFG_DIR:-/home/administrator/servarr}/seerr/config:/app/config
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1",
+        ]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+    depends_on:
+      seerr_db:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+networks:
+  servarr:
+    external: true
