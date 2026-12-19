@@ -18,8 +18,8 @@ services:
     ports:
       - "127.0.0.1:${RADARR_DUBBED_DB_PORT:-5436}:5432/tcp"
     volumes:
-      - ${CNFG_DIR:-/home/administrator/servarr}/postgres/init-extra-dbs.sh:/docker-entrypoint-initdb.d/10-extra-dbs.sh:ro
-      - ${CNFG_DIR:-/home/administrator/servarr}/radarr-dubbed_db:/var/lib/postgresql/data
+      - ${CNFG_DIR:-/home/administrator/servarr}/radarr-dubbed/postgres/init-extra-dbs.sh:/docker-entrypoint-initdb.d/10-extra-dbs.sh:ro
+      - ${CNFG_DIR:-/home/administrator/servarr}/radarr-dubbed/radarr-dubbed_db:/var/lib/postgresql/data
     healthcheck:
       test:
         [
