@@ -1,0 +1,8 @@
+.env
+*_db/
+*/config/*
+!*/config/.gitkeep
+qbit/*/config/*
+!qbit/*/config/.gitkeep
+vpn/*/*
+!vpn/*/.gitkeep
