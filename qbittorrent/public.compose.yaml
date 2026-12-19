@@ -1,0 +1,66 @@
+name: qbit-public
+
+services:
+  vpn-public:
+    image: qmcgaw/gluetun:${VPN_TAG:-v3.41.3}
+    container_name: ${VPN_PUBLIC_CNTNR:-qbit-public-vpn}
+    cap_add:
+      - NET_ADMIN
+    restart: unless-stopped
+    networks:
+      - servarr
+    environment:
+      VPN_SERVICE_PROVIDER: protonvpn
+      VPN_TYPE: wireguard
+      UPDATER_PERIOD: 24h
+      TZ: ${TZ}
+      VPN_PORT_FORWARDING: "on"
+      PORT_FORWARD_ONLY: "on"
+      DNS_UPSTREAM_RESOLVER_TYPE: plain
+      DNS_UPSTREAM_PLAIN_ADDRESSES: 1.1.1.1:53,9.9.9.9:53
+      VPN_PORT_FORWARDING_UP_COMMAND: "/bin/sh -c 'wget -O- -nv --retry-connrefused --post-data \"json={\\\"listen_port\\\":{{PORT}},\\\"random_port\\\":false,\\\"upnp\\\":false}\" http://127.0.0.1:8080/api/v2/app/setPreferences'"
+      VPN_PORT_FORWARDING_DOWN_COMMAND: "/bin/sh -c 'wget -O- -nv --retry-connrefused --post-data \"json={\\\"listen_port\\\":0}\" http://127.0.0.1:8080/api/v2/app/setPreferences'"
+      WIREGUARD_PRIVATE_KEY: ${WG_PUBLIC_KEY}
+      SERVER_COUNTRIES: ${VPN_PUBLIC_REGIONS:-Austria,France,Croatia}
+    ports:
+      - "${QBIT_PUBLIC_WEBUI_PORT:-8082}:8080"
+    volumes:
+      - ${CNFG_DIR:-/home/administrator/servarr}/vpn/public:/gluetun
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  qbit-public:
+    image: lscr.io/linuxserver/qbittorrent:${QBITTORRENT_TAG:-5.3.1}
+    container_name: ${QBIT_PUBLIC_CNTNR:-qbit-public}
+    restart: unless-stopped
+    network_mode: "service:vpn-public"
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ}
+      WEBUI_PORT: "8080"
+    volumes:
+      - ${CNFG_DIR:-/home/administrator/servarr}/qbit/public/config:/config
+      - ${MNT_DIR:-/home/administrator/downloads}/torrents:/data/torrents
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      vpn-public:
+        condition: service_healthy
+        restart: true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+networks:
+  servarr:
+    external: true
