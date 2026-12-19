@@ -1,0 +1,78 @@
+name: radarr-original
+
+services:
+  radarr_db:
+    image: postgres:${POSTGRES_TAG:-16}
+    container_name: ${RADARR_DB_CNTNR:-radarr-db}
+    restart: always
+    shm_size: 128mb
+    security_opt:
+      - "no-new-privileges:true"
+    networks:
+      - servarr
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${RADARR_DB_USER:-radarr}
+      POSTGRES_DB: ${RADARR_DB_MAIN:-radarr-main}
+      POSTGRES_EXTRA_DBS: ${RADARR_DB_LOG:-radarr-log}
+    ports:
+      - "127.0.0.1:${RADARR_DB_PORT:-5432}:5432/tcp"
+    volumes:
+      - ${CNFG_DIR:-/home/administrator/servarr}/postgres/init-extra-dbs.sh:/docker-entrypoint-initdb.d/10-extra-dbs.sh:ro
+      - ${CNFG_DIR:-/home/administrator/servarr}/radarr_db:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${RADARR_DB_USER:-radarr} -d ${RADARR_DB_MAIN:-radarr-main}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:${RADARR_TAG:-7.0.3}
+    container_name: ${RADARR_CNTNR:-radarr}
+    restart: unless-stopped
+    networks:
+      - servarr
+    ports:
+      - "${RADARR_PORT:-7878}:7878"
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ}
+      RADARR__AUTH__APIKEY: ${RADARR_API_KEY}
+      RADARR__POSTGRES__HOST: ${RADARR_DB_CNTNR:-radarr-db}
+      RADARR__POSTGRES__PORT: "5432"
+      RADARR__POSTGRES__USER: ${RADARR_DB_USER:-radarr}
+      RADARR__POSTGRES__PASSWORD: ${POSTGRES_PASSWORD}
+      RADARR__POSTGRES__MAINDB: ${RADARR_DB_MAIN:-radarr-main}
+      RADARR__POSTGRES__LOGDB: ${RADARR_DB_LOG:-radarr-log}
+    volumes:
+      - ${CNFG_DIR:-/home/administrator/servarr}/radarr/config:/config
+      - ${MNT_DIR:-/home/administrator/downloads}:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7878/ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      radarr_db:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+networks:
+  servarr:
+    external: true
