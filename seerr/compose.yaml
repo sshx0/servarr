@@ -17,7 +17,7 @@ services:
     ports:
       - "127.0.0.1:${SEERR_DB_PORT:-5435}:5432/tcp"
     volumes:
-      - ${CNFG_DIR:-/home/administrator/servarr}/seerr_db:/var/lib/postgresql/data
+      - ${CNFG_DIR:-/home/administrator/servarr}/seerr/seerr_db:/var/lib/postgresql/data
     healthcheck:
       test:
         [
