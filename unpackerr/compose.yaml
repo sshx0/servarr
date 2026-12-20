@@ -12,13 +12,13 @@ services:
       - servarr
     environment:
       TZ: ${TZ}
-      UN_RADARR_0_URL: http://${RADARR_CNTNR:-radarr}:7878
+      UN_RADARR_0_URL: http://${RADARR_CNTNR:-radarr-original}:7878
       UN_RADARR_0_API_KEY: ${RADARR_API_KEY}
       UN_RADARR_0_PATHS_0: /data/torrents
       UN_RADARR_1_URL: http://${RADARR_DUBBED_CNTNR:-radarr-dubbed}:7878
       UN_RADARR_1_API_KEY: ${RADARR_DUBBED_API_KEY}
       UN_RADARR_1_PATHS_0: /data/torrents
-      UN_SONARR_0_URL: http://${SONARR_CNTNR:-sonarr}:8989
+      UN_SONARR_0_URL: http://${SONARR_CNTNR:-sonarr-original}:8989
       UN_SONARR_0_API_KEY: ${SONARR_API_KEY}
       UN_SONARR_0_PATHS_0: /data/torrents
     volumes:
