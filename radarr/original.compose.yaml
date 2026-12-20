@@ -38,7 +38,7 @@ services:
 
   radarr:
     image: lscr.io/linuxserver/radarr:${RADARR_TAG:-7.0.3}
-    container_name: ${RADARR_CNTNR:-radarr}
+    container_name: ${RADARR_CNTNR:-radarr-original}
     restart: unless-stopped
     networks:
       - servarr
