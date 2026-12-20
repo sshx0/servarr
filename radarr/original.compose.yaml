@@ -3,7 +3,7 @@ name: radarr-original
 services:
   radarr_db:
     image: postgres:${POSTGRES_TAG:-16}
-    container_name: ${RADARR_DB_CNTNR:-radarr-db}
+    container_name: ${RADARR_DB_CNTNR:-radarr-original-db}
     restart: always
     shm_size: 128mb
     security_opt:
@@ -50,7 +50,7 @@ services:
       TZ: ${TZ}
       RADARR__APP__INSTANCENAME: ${RADARR_INSTANCE_NAME:-Radarr Original}
       RADARR__AUTH__APIKEY: ${RADARR_API_KEY}
-      RADARR__POSTGRES__HOST: ${RADARR_DB_CNTNR:-radarr-db}
+      RADARR__POSTGRES__HOST: ${RADARR_DB_CNTNR:-radarr-original-db}
       RADARR__POSTGRES__PORT: "5432"
       RADARR__POSTGRES__USER: ${RADARR_DB_USER:-radarr}
       RADARR__POSTGRES__PASSWORD: ${POSTGRES_PASSWORD}

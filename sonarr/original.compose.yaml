@@ -3,7 +3,7 @@ name: sonarr-original
 services:
   sonarr_db:
     image: postgres:${POSTGRES_TAG:-16}
-    container_name: ${SONARR_DB_CNTNR:-sonarr-db}
+    container_name: ${SONARR_DB_CNTNR:-sonarr-original-db}
     restart: always
     shm_size: 128mb
     security_opt:
@@ -50,7 +50,7 @@ services:
       TZ: ${TZ}
       SONARR__APP__INSTANCENAME: ${SONARR_INSTANCE_NAME:-Sonarr Original}
       SONARR__AUTH__APIKEY: ${SONARR_API_KEY}
-      SONARR__POSTGRES__HOST: ${SONARR_DB_CNTNR:-sonarr-db}
+      SONARR__POSTGRES__HOST: ${SONARR_DB_CNTNR:-sonarr-original-db}
       SONARR__POSTGRES__PORT: "5432"
       SONARR__POSTGRES__USER: ${SONARR_DB_USER:-sonarr}
       SONARR__POSTGRES__PASSWORD: ${POSTGRES_PASSWORD}
