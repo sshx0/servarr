@@ -6,17 +6,104 @@ radarr:
       type: movie
     quality_profiles:
       - trash_id: d1d67249d3890e49bc12e275d989a7e9
+        name: HD Bluray + WEB
         reset_unmatched_scores:
           enabled: true
       - trash_id: 64fb5f9858489bdac2af690e27c8f42f
+        name: UHD Bluray + WEB
         reset_unmatched_scores:
           enabled: true
       - trash_id: 9ca12ea80aa55ef916e3751f4b874151
+        name: Remux + WEB 1080p
         reset_unmatched_scores:
           enabled: true
       - trash_id: fd161a61e3ab826d3a22d53f935696dd
+        name: Remux + WEB 2160p
         reset_unmatched_scores:
           enabled: true
+      - trash_id: d1d67249d3890e49bc12e275d989a7e9
+        name: HD Bluray + WEB (Expanded)
+        reset_unmatched_scores:
+          enabled: true
+        upgrade:
+          allowed: true
+          until_quality: Bluray-1080p
+        qualities:
+          - name: Bluray-1080p
+          - name: WEB 1080p
+            qualities:
+              - WEBRip-1080p
+              - WEBDL-1080p
+          - name: Bluray-720p
+          - name: WEB 720p
+            qualities:
+              - WEBRip-720p
+              - WEBDL-720p
+      - trash_id: 64fb5f9858489bdac2af690e27c8f42f
+        name: UHD Bluray + WEB (Expanded)
+        reset_unmatched_scores:
+          enabled: true
+        upgrade:
+          allowed: true
+          until_quality: Bluray-2160p
+        qualities:
+          - name: Bluray-2160p
+          - name: WEB 2160p
+            qualities:
+              - WEBRip-2160p
+              - WEBDL-2160p
+          - name: Bluray-1080p
+          - name: WEB 1080p
+            qualities:
+              - WEBRip-1080p
+              - WEBDL-1080p
+      - trash_id: 9ca12ea80aa55ef916e3751f4b874151
+        name: Remux + WEB 1080p (Expanded)
+        reset_unmatched_scores:
+          enabled: true
+        upgrade:
+          allowed: true
+          until_quality: Remux-1080p
+        qualities:
+          - name: Remux-1080p
+          - name: Bluray-1080p
+          - name: WEB 1080p
+            qualities:
+              - WEBRip-1080p
+              - WEBDL-1080p
+          - name: Bluray-720p
+          - name: WEB 720p
+            qualities:
+              - WEBRip-720p
+              - WEBDL-720p
+      - trash_id: fd161a61e3ab826d3a22d53f935696dd
+        name: Remux + WEB 2160p (Expanded)
+        reset_unmatched_scores:
+          enabled: true
+        upgrade:
+          allowed: true
+          until_quality: Remux-2160p
+        qualities:
+          - name: Remux-2160p
+          - name: WEB 2160p
+            qualities:
+              - WEBRip-2160p
+              - WEBDL-2160p
+          - name: Remux-1080p
+          - name: Bluray-1080p
+          - name: WEB 1080p
+            qualities:
+              - WEBRip-1080p
+              - WEBDL-1080p
+    custom_formats:
+      - trash_ids:
+          - ed27ebfef2f323e964fb1f61391bcb35
+          - c20c8647f2746a1f4c4262b0fbbeeeae
+          - 5608c71bcebba0a5e666223bae8c9227
+        assign_scores_to:
+          - name: UHD Bluray + WEB (Expanded)
+          - name: Remux + WEB 1080p (Expanded)
+          - name: Remux + WEB 2160p (Expanded)
   radarr_dubbed:
     base_url: http://radarr-dubbed:7878
     api_key: !env_var RADARR_DUBBED_API_KEY
@@ -43,18 +130,105 @@ radarr:
         language: Any
         reset_unmatched_scores:
           enabled: true
+      - trash_id: d1d67249d3890e49bc12e275d989a7e9
+        name: HD Bluray + WEB (Dubbed Expanded)
+        language: Any
+        reset_unmatched_scores:
+          enabled: true
+        upgrade:
+          allowed: true
+          until_quality: Bluray-1080p
+        qualities:
+          - name: Bluray-1080p
+          - name: WEB 1080p
+            qualities:
+              - WEBRip-1080p
+              - WEBDL-1080p
+          - name: Bluray-720p
+          - name: WEB 720p
+            qualities:
+              - WEBRip-720p
+              - WEBDL-720p
+      - trash_id: 64fb5f9858489bdac2af690e27c8f42f
+        name: UHD Bluray + WEB (Dubbed Expanded)
+        language: Any
+        reset_unmatched_scores:
+          enabled: true
+        upgrade:
+          allowed: true
+          until_quality: Bluray-2160p
+        qualities:
+          - name: Bluray-2160p
+          - name: WEB 2160p
+            qualities:
+              - WEBRip-2160p
+              - WEBDL-2160p
+          - name: Bluray-1080p
+          - name: WEB 1080p
+            qualities:
+              - WEBRip-1080p
+              - WEBDL-1080p
+      - trash_id: 9ca12ea80aa55ef916e3751f4b874151
+        name: Remux + WEB 1080p (Dubbed Expanded)
+        language: Any
+        reset_unmatched_scores:
+          enabled: true
+        upgrade:
+          allowed: true
+          until_quality: Remux-1080p
+        qualities:
+          - name: Remux-1080p
+          - name: Bluray-1080p
+          - name: WEB 1080p
+            qualities:
+              - WEBRip-1080p
+              - WEBDL-1080p
+          - name: Bluray-720p
+          - name: WEB 720p
+            qualities:
+              - WEBRip-720p
+              - WEBDL-720p
+      - trash_id: fd161a61e3ab826d3a22d53f935696dd
+        name: Remux + WEB 2160p (Dubbed Expanded)
+        language: Any
+        reset_unmatched_scores:
+          enabled: true
+        upgrade:
+          allowed: true
+          until_quality: Remux-2160p
+        qualities:
+          - name: Remux-2160p
+          - name: WEB 2160p
+            qualities:
+              - WEBRip-2160p
+              - WEBDL-2160p
+          - name: Remux-1080p
+          - name: Bluray-1080p
+          - name: WEB 1080p
+            qualities:
+              - WEBRip-1080p
+              - WEBDL-1080p
     custom_formats:
       - trash_ids:
           - cz-sk-only
+        score: -10000
         assign_scores_to:
-          - trash_id: d1d67249d3890e49bc12e275d989a7e9
-            score: -10000
-          - trash_id: 64fb5f9858489bdac2af690e27c8f42f
-            score: -10000
-          - trash_id: 9ca12ea80aa55ef916e3751f4b874151
-            score: -10000
-          - trash_id: fd161a61e3ab826d3a22d53f935696dd
-            score: -10000
+          - name: HD Bluray + WEB (Dubbed)
+          - name: UHD Bluray + WEB (Dubbed)
+          - name: Remux + WEB 1080p (Dubbed)
+          - name: Remux + WEB 2160p (Dubbed)
+          - name: HD Bluray + WEB (Dubbed Expanded)
+          - name: UHD Bluray + WEB (Dubbed Expanded)
+          - name: Remux + WEB 1080p (Dubbed Expanded)
+          - name: Remux + WEB 2160p (Dubbed Expanded)
+      - trash_ids:
+          - ed27ebfef2f323e964fb1f61391bcb35
+          - c20c8647f2746a1f4c4262b0fbbeeeae
+          - 5608c71bcebba0a5e666223bae8c9227
+        assign_scores_to:
+          - name: UHD Bluray + WEB (Dubbed Expanded)
+          - name: Remux + WEB 1080p (Dubbed Expanded)
+          - name: Remux + WEB 2160p (Dubbed Expanded)
 
 sonarr:
   sonarr_original:
