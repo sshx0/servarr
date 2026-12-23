@@ -3,3 +3,7 @@ resource_providers:
     type: custom-formats
     path: custom-formats/radarr
     service: radarr
+  - name: local-sonarr
+    type: custom-formats
+    path: custom-formats/sonarr
+    service: sonarr
