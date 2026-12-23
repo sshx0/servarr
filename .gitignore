@@ -7,3 +7,5 @@ qbit/*/config/*
 vpn/*/*
 !vpn/*/.gitkeep
 !recyclarr/config/recyclarr.yml
+!recyclarr/config/settings.yml
+!recyclarr/config/custom-formats/
