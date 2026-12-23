@@ -17,6 +17,44 @@ radarr:
       - trash_id: fd161a61e3ab826d3a22d53f935696dd
         reset_unmatched_scores:
           enabled: true
+  radarr_dubbed:
+    base_url: http://radarr-dubbed:7878
+    api_key: !env_var RADARR_DUBBED_API_KEY
+    quality_definition:
+      type: movie
+    quality_profiles:
+      - trash_id: d1d67249d3890e49bc12e275d989a7e9
+        name: HD Bluray + WEB (Dubbed)
+        language: Any
+        reset_unmatched_scores:
+          enabled: true
+      - trash_id: 64fb5f9858489bdac2af690e27c8f42f
+        name: UHD Bluray + WEB (Dubbed)
+        language: Any
+        reset_unmatched_scores:
+          enabled: true
+      - trash_id: 9ca12ea80aa55ef916e3751f4b874151
+        name: Remux + WEB 1080p (Dubbed)
+        language: Any
+        reset_unmatched_scores:
+          enabled: true
+      - trash_id: fd161a61e3ab826d3a22d53f935696dd
+        name: Remux + WEB 2160p (Dubbed)
+        language: Any
+        reset_unmatched_scores:
+          enabled: true
+    custom_formats:
+      - trash_ids:
+          - cz-sk-only
+        assign_scores_to:
+          - trash_id: d1d67249d3890e49bc12e275d989a7e9
+            score: -10000
+          - trash_id: 64fb5f9858489bdac2af690e27c8f42f
+            score: -10000
+          - trash_id: 9ca12ea80aa55ef916e3751f4b874151
+            score: -10000
+          - trash_id: fd161a61e3ab826d3a22d53f935696dd
+            score: -10000
 
 sonarr:
   sonarr_original:
