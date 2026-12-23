@@ -76,25 +76,9 @@ radarr:
             qualities:
               - WEBRip-720p
               - WEBDL-720p
-      - trash_id: fd161a61e3ab826d3a22d53f935696dd
-        name: Remux + WEB 2160p (Expanded)
+      - trash_id: d1d310673359205736b4b84acd5ea8c8
         reset_unmatched_scores:
           enabled: true
-        upgrade:
-          allowed: true
-          until_quality: Remux-2160p
-        qualities:
-          - name: Remux-2160p
-          - name: WEB 2160p
-            qualities:
-              - WEBRip-2160p
-              - WEBDL-2160p
-          - name: Remux-1080p
-          - name: Bluray-1080p
-          - name: WEB 1080p
-            qualities:
-              - WEBRip-1080p
-              - WEBDL-1080p
     custom_formats:
       - trash_ids:
           - ed27ebfef2f323e964fb1f61391bcb35
@@ -103,7 +87,6 @@ radarr:
         assign_scores_to:
           - name: UHD Bluray + WEB (Expanded)
           - name: Remux + WEB 1080p (Expanded)
-          - name: Remux + WEB 2160p (Expanded)
   radarr_dubbed:
     base_url: http://radarr-dubbed:7878
     api_key: !env_var RADARR_DUBBED_API_KEY
@@ -188,26 +171,11 @@ radarr:
             qualities:
               - WEBRip-720p
               - WEBDL-720p
-      - trash_id: fd161a61e3ab826d3a22d53f935696dd
-        name: Remux + WEB 2160p (Dubbed Expanded)
+      - trash_id: d1d310673359205736b4b84acd5ea8c8
+        name: Remux 2160p (Dubbed Combined)
         language: Any
         reset_unmatched_scores:
           enabled: true
-        upgrade:
-          allowed: true
-          until_quality: Remux-2160p
-        qualities:
-          - name: Remux-2160p
-          - name: WEB 2160p
-            qualities:
-              - WEBRip-2160p
-              - WEBDL-2160p
-          - name: Remux-1080p
-          - name: Bluray-1080p
-          - name: WEB 1080p
-            qualities:
-              - WEBRip-1080p
-              - WEBDL-1080p
     custom_formats:
       - trash_ids:
           - cz-sk-only
@@ -220,7 +188,7 @@ radarr:
           - name: HD Bluray + WEB (Dubbed Expanded)
           - name: UHD Bluray + WEB (Dubbed Expanded)
           - name: Remux + WEB 1080p (Dubbed Expanded)
-          - name: Remux + WEB 2160p (Dubbed Expanded)
+          - name: Remux 2160p (Dubbed Combined)
       - trash_ids:
           - ed27ebfef2f323e964fb1f61391bcb35
           - c20c8647f2746a1f4c4262b0fbbeeeae
@@ -228,7 +196,6 @@ radarr:
         assign_scores_to:
           - name: UHD Bluray + WEB (Dubbed Expanded)
           - name: Remux + WEB 1080p (Dubbed Expanded)
-          - name: Remux + WEB 2160p (Dubbed Expanded)
 
 sonarr:
   sonarr_original:
@@ -238,5 +205,8 @@ sonarr:
       type: series
     quality_profiles:
       - trash_id: 72dae194fc92bf828f32cde7744e51a1
+        reset_unmatched_scores:
+          enabled: true
+      - trash_id: 9d142234e45d6143785ac55f5a9e8dc9
         reset_unmatched_scores:
           enabled: true
