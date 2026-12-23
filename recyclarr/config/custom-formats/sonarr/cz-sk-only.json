@@ -1,0 +1,25 @@
+{
+  "trash_id": "cz-sk-only",
+  "name": "CZ/SK Only",
+  "includeCustomFormatWhenRenaming": false,
+  "specifications": [
+    {
+      "name": "Not Czech Language",
+      "implementation": "LanguageSpecification",
+      "negate": true,
+      "required": true,
+      "fields": {
+        "value": 25
+      }
+    },
+    {
+      "name": "Not Slovak Language",
+      "implementation": "LanguageSpecification",
+      "negate": true,
+      "required": true,
+      "fields": {
+        "value": 31
+      }
+    }
+  ]
+}
